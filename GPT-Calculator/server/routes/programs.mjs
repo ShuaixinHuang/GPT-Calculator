@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
-import _ from "lodash";
+import { formatPage, parseIndex } from "./util/paged.mjs";
 import * as p8 from "../../prepare8xp.mjs";
 
 export function programs() {
@@ -14,76 +14,25 @@ export function programs() {
     encoding: "ascii",
   });
 
-  const len = 16;
-  const list_len = 4;
-
   router.get("/list", (req, res) => {
-    const pageCandidate = Number.parseInt(req.query.p ?? 0);
-    console.log("page:", pageCandidate);
-    if (Number.isNaN(pageCandidate)) {
-      res.sendStatus(400);
-      return;
-    }
-
-    const page = pageCandidate;
-    if (page + 1 > Math.ceil(programs.length / list_len)) {
-      console.log("sending blank");
-      res.send("".repeat(len * list_len));
-      return;
-    }
-
-    const program_list = programs
-      .slice(page * list_len, page * list_len + list_len)
-      .map((x, i) => (`${i}:` + x.padEnd(len, " ")).substring(0, len))
-      .slice();
-    console.log(program_list);
-
-    res.send(program_list.join(""));
+    const page = parseIndex(req.query.p ?? "0");
+    if (page === null) return res.sendStatus(400);
+    res.send(formatPage(programs, page));
   });
 
   router.get("/get_name", (req, res) => {
-    const id = req.query.id;
-    if (!id || Array.isArray(id)) {
-      res.status(400);
-      res.send("bad id");
-      return;
-    }
-    const entry = Number.parseInt(id);
-    console.log({ entry });
-    if (Number.isNaN(entry)) {
-      res.sendStatus(400);
-      return;
-    }
+    const entry = parseIndex(req.query.id);
+    if (entry === null || entry >= programs.length) return res.sendStatus(400);
 
-    if (entry >= programs.length) {
-      res.sendStatus(400);
-      return;
-    }
-
-    const program = programs[id].substring(0, 10).toUpperCase();
+    const program = programs[entry].substring(0, 10).toUpperCase();
     res.send(program);
   });
 
   router.get("/get", (req, res) => {
-    const id = req.query.id;
-    if (!id || Array.isArray(id)) {
-      res.status(400);
-      res.send("bad id");
-      return;
-    }
-    const entry = Number.parseInt(id);
-    console.log({ entry });
-    if (Number.isNaN(entry)) {
-      res.sendStatus(400);
-      return;
-    }
+    const entry = parseIndex(req.query.id);
+    if (entry === null || entry >= programs.length) return res.sendStatus(400);
 
-    if (entry >= programs.length) {
-      res.sendStatus(400);
-      return;
-    }
-
-    const program = programs[id];
+    const program = programs[entry];
 
     console.log({ program });
 
