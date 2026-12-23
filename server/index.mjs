@@ -17,7 +17,9 @@ async function main() {
   }
 
   const app = express();
-  app.use(morgan("dev"));
+  // Query strings carry chat messages and sender IDs.
+  morgan.token("request-path", (req) => req.originalUrl.split("?", 1)[0]);
+  app.use(morgan(":method :request-path :status :response-time ms - :res[content-length]"));
   app.use(cors("*"));
   app.use(
     bodyParser.raw({
@@ -25,10 +27,6 @@ async function main() {
       limit: "10mb",
     })
   );
-  app.use((req, res, next) => {
-    console.log(req.headers.authorization);
-    next();
-  });
 
   // Programs
   app.use("/programs", programs());
