@@ -10,13 +10,15 @@ export function images() {
 
   const images = fs.readdirSync(imageDir, {
     withFileTypes: false,
-    encoding: "ascii",
+    encoding: "utf8",
   });
+
+  const imageLabels = images.map((name) => name.replace(/[^ -~]/gu, "?"));
 
   router.get("/list", (req, res) => {
     const page = parseIndex(req.query.p ?? "0");
     if (page === null) return res.sendStatus(400);
-    res.send(formatPage(images, page));
+    res.send(formatPage(imageLabels, page));
   });
 
   router.get("/get", (req, res) => {
